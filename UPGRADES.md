@@ -1,5 +1,37 @@
 # Upgrades
 
+## 0.91.0: independently configured bounded native readers
+
+Built on the accepted 0.90.0 source baseline `e613711574ef794f9913bb0b3a8a67fd511f1223`; this file contains no 0.90.0 upgrade entry.
+
+- `Configure.ClaudeHistoryTailBytes` and `Configure.CodexResponseBytes` set
+  separate byte limits for Claude transcript-tail readers and one Codex
+  reassembled JSON-RPC WebSocket message payload, including unsolicited
+  messages. They are independent configuration values, not fields of
+  `Configure.Nexus`.
+- `ConfigurationSnapshot` appends
+  `ConfiguredClaudeHistoryTailBytes.ClaudeHistoryTailBytesConfiguration`
+  and `ConfiguredCodexResponseBytes.CodexResponseBytesConfiguration`. Each
+  is `Unconfigured` until explicitly set; no reader limit is inferred from a
+  fresh store or a partial pre-0.91 snapshot. Zero is a configured limit of
+  zero bytes. Negative values are refused with their corresponding
+  `Negative...` refusal and change nothing.
+- The new configuration variants are appended, leaving earlier variant
+  discriminants in place. The snapshot fields are appended after its prior
+  fields. The contract digest changes, so meta-wire peers must move together.
+
+The imported signal-flow and flow-ethos sources are unchanged. The generator
+remains pinned to ethos-zero 29.0.0 (`f23eacf`).
+
+The initial Flow settings selected for integration are 2,097,152 Claude
+history bytes and 1,048,576 Codex response bytes. These are explicit
+configurations, not hardwired contract defaults. The Codex value is a
+conservative starting cap from six measured replies on two existing methods:
+`thread/read` with `includeTurns:false` and the first full-items
+`thread/turns/list` page (`limit:16`), over two endpoints and three threads.
+Resume, thread start, turn start, replay, and later pagination were not
+sampled; the value does not claim a universal observed maximum.
+
 ## 89.0.1: signal-flow 0.68.0
 
 The imported signal-flow types are pinned at 0.68.0 (`319e3c3`), which

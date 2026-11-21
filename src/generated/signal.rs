@@ -413,6 +413,28 @@ pub struct TurnRetentionBound(pub i64);
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub struct ClaudeHistoryTailBytes(pub i64);
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub struct CodexResponseBytes(pub i64);
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub enum ClaudeHistoryTailBytesConfiguration {
+    Configured(ClaudeHistoryTailBytes),
+    Unconfigured,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub enum CodexResponseBytesConfiguration {
+    Configured(CodexResponseBytes),
+    Unconfigured,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
 pub struct HeartbeatPeriodSeconds(pub i64);
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -471,6 +493,8 @@ pub enum ConfigurationChange {
     Amend(Amend_Data),
     SuccessorRecoveryText(SuccessorRecoveryText),
     EndedTurnRetention(TurnRetentionBound),
+    ClaudeHistoryTailBytes(ClaudeHistoryTailBytes),
+    CodexResponseBytes(CodexResponseBytes),
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -572,6 +596,14 @@ pub struct ConfiguredModelEfforts(pub std::vec::Vec<ModelEffort>);
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub struct ConfiguredClaudeHistoryTailBytes(pub ClaudeHistoryTailBytesConfiguration);
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub struct ConfiguredCodexResponseBytes(pub CodexResponseBytesConfiguration);
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
 pub struct ConfigurationSnapshot {
     pub configured_nexus: ConfiguredNexus,
     pub configured_models: ConfiguredModels,
@@ -596,6 +628,8 @@ pub struct ConfigurationSnapshot {
     pub successor_recovery_text: SuccessorRecoveryText,
     pub configured_ended_turn_retention: ConfiguredEndedTurnRetention,
     pub configured_model_efforts: ConfiguredModelEfforts,
+    pub configured_claude_history_tail_bytes: ConfiguredClaudeHistoryTailBytes,
+    pub configured_codex_response_bytes: ConfiguredCodexResponseBytes,
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -660,6 +694,8 @@ pub enum ConfigureRefusal {
     UnknownModule(signal_flow::ModuleIdentity),
     CurriculumUnavailable,
     EndedTurnRetentionRefused,
+    NegativeClaudeHistoryTailBytes,
+    NegativeCodexResponseBytes,
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]

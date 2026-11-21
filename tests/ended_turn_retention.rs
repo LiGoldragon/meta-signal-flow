@@ -31,7 +31,7 @@ fn retention_is_one_configuration_value_on_the_binary_wire() {
 
 #[test]
 fn retention_is_preserved_in_the_reserved_hold_release() {
-    assert_eq!(meta_signal_flow::WIRE_VERSION, "0.90.0");
+    assert_eq!(meta_signal_flow::WIRE_VERSION, "0.91.0");
 }
 
 #[cfg(feature = "datom")]
@@ -92,7 +92,7 @@ mod textual {
             "{nexus} [] [] Unconfigured Unconfigured Unconfigured 60000 [] [] [] None 30 None [] {{ 1 1 1 }} 32 3 Unconfigured [] [] guidance"
         );
         for bound in [0, 64] {
-            let text = format!("{{ {preceding} {bound} [] }}");
+            let text = format!("{{ {preceding} {bound} [] Unconfigured Unconfigured }}");
             let snapshot = Potential::<ConfigurationSnapshot>::from(text)
                 .actualize(&mut budget())
                 .unwrap();
