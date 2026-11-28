@@ -16,7 +16,10 @@ fn previous_positional_archive_discriminants_survive() {
         let old = rkyv::to_bytes::<Error>(&previous).unwrap();
         let new = rkyv::to_bytes::<Error>(&current).unwrap();
         assert_eq!(old.as_slice(), new.as_slice());
-        assert_eq!(rkyv::from_bytes::<Continuity, Error>(&old).unwrap(), current);
+        assert_eq!(
+            rkyv::from_bytes::<Continuity, Error>(&old).unwrap(),
+            current
+        );
     }
 }
 

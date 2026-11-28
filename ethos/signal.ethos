@@ -329,7 +329,8 @@
 ; acting on its own, its clocks, its deliveries and its launches, and still
 ; answers. Resume lets it act again. A flow is Acting while its turn runs,
 ; Resting between turns, Crystallizing while it writes its
-; crystallization, and Asleep once it has no harness; MetaflowState is the
+; crystallization, Asleep after ordinary rest, and Down after an explicit
+; TakeDown; MetaflowState is the
 ; metaflow's, Awake as a flow or Asleep.
 ;
 ; Refused is the refusal every input may answer, and changes nothing:
@@ -472,7 +473,7 @@ Signal
   RestartQueued.FlowId
   AbandonQueueDeliveryRejected.[ UnknownAttempt AlreadyFinished EmptyReason ]
   ParkedLaunchReleaseRejected.{ Address Vector<LaunchRequestId> } ]
-[ State.[ Acting Resting Crystallizing Asleep ]  ; a flow's state, as the override panel sets it
+[ State.[ Acting Resting Crystallizing Asleep Down ]  ; a flow's state, as the override panel sets it
   ; ReleasePermaflow refuses while launches are parked, returning their IDs.
   ; To release, name the complete current cohort (unique IDs), and choose
   ; the same disposition for all. A mismatch refuses without mutation.

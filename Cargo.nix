@@ -634,7 +634,7 @@ rec {
       };
       "meta-signal-flow" = rec {
         crateName = "meta-signal-flow";
-        version = "0.104.0";
+        version = "0.105.0";
         edition = "2024";
         src = lib.cleanSourceWith { filter = sourceFilter;  src = ./.; };
         libName = "meta_signal_flow";
@@ -1145,13 +1145,13 @@ rec {
       };
       "signal-flow" = rec {
         crateName = "signal-flow";
-        version = "0.75.0";
+        version = "0.76.0";
         edition = "2024";
         workspace_member = null;
         src = pkgs.fetchgit {
           url = "https://github.com/LiGoldragon/signal-flow";
-          rev = "25722180cf63c0d19e2ff2f9a492388febf19e8f";
-          sha256 = "0rj89zgmx2bpys70qj3wjb02dvjz6vcqdqg1ls7faa9z8cb1741k";
+          rev = "b2adcb59f9f000b2cc5d5120a767fc8019d03c38";
+          sha256 = "1sbvccxzk06b0vwjvlkp461vvqank0i0mh2khiqnj7w7iq4pcqvz";
         };
         libName = "signal_flow";
         dependencies = [
