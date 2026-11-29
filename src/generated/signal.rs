@@ -496,6 +496,7 @@ pub enum ConfigurationChange {
     Amend(Amend_Data),
     SuccessorRecoveryText(SuccessorRecoveryText),
     EndedTurnRetention(TurnRetentionBound),
+    HerdrServers(std::vec::Vec<HerdrServer>),
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -597,6 +598,10 @@ pub struct ConfiguredModelEfforts(pub std::vec::Vec<ModelEffort>);
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub struct ConfiguredHerdrServers(pub std::vec::Vec<HerdrServer>);
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
 pub struct ConfigurationSnapshot {
     pub configured_nexus: ConfiguredNexus,
     pub configured_models: ConfiguredModels,
@@ -621,6 +626,7 @@ pub struct ConfigurationSnapshot {
     pub successor_recovery_text: SuccessorRecoveryText,
     pub configured_ended_turn_retention: ConfiguredEndedTurnRetention,
     pub configured_model_efforts: ConfiguredModelEfforts,
+    pub configured_herdr_servers: ConfiguredHerdrServers,
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -685,6 +691,7 @@ pub enum ConfigureRefusal {
     UnknownModule(signal_flow::ModuleIdentity),
     CurriculumUnavailable,
     EndedTurnRetentionRefused,
+    HerdrServersRefused(HerdrServerRefusal),
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -725,6 +732,23 @@ pub struct ProcessIdentity {
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
 pub struct HerdrServerSocketPath(pub String);
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub struct HerdrServer {
+    pub herdr_session_name: signal_flow::HerdrSessionName,
+    pub herdr_server_socket_path: HerdrServerSocketPath,
+    pub process_identity: ProcessIdentity,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub enum HerdrServerRefusal {
+    InvalidEndpoint,
+    Unavailable,
+    WrongServer,
+    RouteInUse,
+}
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
