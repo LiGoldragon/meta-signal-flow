@@ -339,6 +339,7 @@ pub enum Effort {
     High,
     Medium,
     Low,
+    ExtraHigh,
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]

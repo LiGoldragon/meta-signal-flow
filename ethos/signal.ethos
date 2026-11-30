@@ -566,7 +566,7 @@ Signal
   ; context modules a Launch of its Address composes into the system prompt
   ; and into the first user message, its kind and tool set, how it
   ; continues, its purpose and the records it rests on.
-  Effort.[ Default High Medium Low ]
+  Effort.[ Default High Medium Low ExtraHigh ]
   ModelEffort.{ Model Effort }
   ; Manual preserves the current seat at rest; explicit Refresh remains available.
   RefreshMode.[ Automatic Manual ]

@@ -1,5 +1,14 @@
 # Upgrades
 
+## 0.107.0: typed ExtraHigh effort
+
+- Append `ExtraHigh` to the meta effort choices, for model defaults and
+  permaflow overrides. The four prior archive discriminants and defaults
+  are unchanged. The ordinary Signal and its native effort text are unchanged.
+- Meta client and Nexus greet with the new contract digest together. An
+  older meta client does not silently fall back. Do not open a store
+  containing `ExtraHigh` rows under the older implementation.
+
 ## 0.93.0: decide what happens to parked launches before releasing a hold
 
 - Pin signal-flow 0.70.0 (`5c858a1`), including the terminal
