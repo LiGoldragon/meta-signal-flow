@@ -1150,8 +1150,8 @@ rec {
         workspace_member = null;
         src = pkgs.fetchgit {
           url = "https://github.com/LiGoldragon/signal-flow";
-          rev = "5c858a180213eaed1df9bc47132e3a40ebcbf814";
-          sha256 = "0zy53dr158k6l0xkmnzi0gg23axmhpkpqbi95zx3mg4lhbvjdqw0";
+          rev = "64deeb0179b4ee8014e41f86fb73ecea0e349d9c";
+          sha256 = "03bvr2v0h0i9sqcvz5b9z91xf4gnkr1wyrnypbgr0xbrxaws6q5h";
         };
         libName = "signal_flow";
         dependencies = [
