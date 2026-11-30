@@ -1,5 +1,11 @@
 # Upgrades
 
+## 0.106.0: pair with the named Codex feature exclusions
+
+A scoped companion to ordinary signal-flow 0.77.0. Keeps this branch’s
+meta schema unchanged and compiles the exact ordinary contract pin.
+Do not replace the historical meta 0.93.0 or 0.94.0 registry rows.
+
 ## 0.93.0: decide what happens to parked launches before releasing a hold
 
 - Pin signal-flow 0.70.0 (`5c858a1`), including the terminal

@@ -175,7 +175,7 @@ dependencies = [
 
 [[package]]
 name = "meta-signal-flow"
-version = "0.93.0"
+version = "0.106.0"
 dependencies = [
  "datom-codec",
  "ethos-zero 29.0.0",
@@ -342,8 +342,8 @@ dependencies = [
 
 [[package]]
 name = "signal-flow"
-version = "0.70.0"
-source = "git+https://github.com/LiGoldragon/signal-flow?rev=64deeb0179b4ee8014e41f86fb73ecea0e349d9c#64deeb0179b4ee8014e41f86fb73ecea0e349d9c"
+version = "0.77.0"
+source = "git+https://github.com/LiGoldragon/signal-flow?rev=8b925ab32c48f243a02e1854c369b242111aad89#8b925ab32c48f243a02e1854c369b242111aad89"
 dependencies = [
  "datom-codec",
  "ethos-zero 27.0.0",

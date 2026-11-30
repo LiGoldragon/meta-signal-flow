@@ -30,8 +30,9 @@ fn retention_is_one_configuration_value_on_the_binary_wire() {
 }
 
 #[test]
-fn retention_is_preserved_in_the_reserved_hold_release() {
-    assert_eq!(meta_signal_flow::WIRE_VERSION, "0.93.0");
+fn codex_companion_names_the_reserved_wire_pair() {
+    assert_eq!(meta_signal_flow::WIRE_VERSION, "0.106.0");
+    assert_eq!(signal_flow::WIRE_VERSION, "0.77.0");
 }
 
 #[cfg(feature = "datom")]
