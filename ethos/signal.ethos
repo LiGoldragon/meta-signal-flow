@@ -408,7 +408,8 @@ Signal
   HoldPermaflow.Address
   ReleasePermaflow.Address
   AbandonQueueDelivery.{ QueueAttemptId QueueResolutionReason }
-  ReleaseParkedLaunches.ParkedLaunchRelease ]
+  ReleaseParkedLaunches.ParkedLaunchRelease
+  InspectCodexToolPolicy.Address ]
 [ Configuration.ConfigurationSnapshot
   ModelEffortInspected.ModelEffortRange
   Configured.ConfigurationChange                ; the change given, echoed whole
@@ -445,6 +446,7 @@ Signal
   PermaflowReleased.Address
   QueueDeliveryAbandoned.{ Address AbandonmentRecord }
   ParkedLaunchesReleased.ParkedLaunchRelease
+  CodexToolPolicyInspected.CodexToolPolicySetting
   ConfigureRefused.ConfigureRefusal
   ResetRejected.ResetRejection
   FlowRegistrationRejected.FlowRegistrationRejection
@@ -652,7 +654,20 @@ Signal
                          Refresh.ConfigureThreshold
                          Amend.{ Address Change }          ; one value of one permaflow
                          SuccessorRecoveryText              ; emergency successor guidance, one value
-                         EndedTurnRetention.TurnRetentionBound ]   ; one value, replaces the committed one
+                         EndedTurnRetention.TurnRetentionBound
+                         CodexToolPolicy.CodexToolPolicySetting ]
+  ; NoGrant is the default for an address without a row. At most one exact
+  ; connector or plugin is named: neither variant accepts native config.
+  ConnectorId.String
+  PluginId.String
+  CodexToolPolicy.[ NoGrant Connector.ConnectorId Plugin.PluginId ]
+  CodexToolPolicySetting.{ Address CodexToolPolicy }
+  CodexToolPolicyRefusal.[ NotCodex.Address
+                           InvalidConnector.ConnectorId
+                           PluginIsolationUnavailable.PluginId
+                           NativeThreadActive.Address
+                           GrantMustBeRevoked.Address
+                           RequiresRunningNexus ]
   ; One declaration taken away, by its key.
   Removal.[ Permaflow.Address
             Harness.HarnessKind
@@ -666,7 +681,7 @@ Signal
   ResetRequest.{ IdempotencyKey CreditSelection }
   ResetOutcome.[ Reset NothingToReset NoCredit AlreadyRedeemed ]
   HandoverConfigurationRefusal.[ InvalidWarningShareLeft InvalidEveryMinutes InvalidHandoverCount NegativeHandoverCount InvalidPublicationDeadline DuplicatePolicy DuplicateArchive StoreRefused ]
-  ConfigureRefusal.[ ContextWarningConfigurationRefused.ContextWarningConfigurationRefusal HandoverConfigurationRefused.HandoverConfigurationRefusal StoreRefused DuplicateEntry CodexModelsOverlap TopicRefused.Topic MinutesRefused.MinutesRefusal CountersRefused.CountersRefusal RequestIdDrawsRefused AnnouncementTriesRefused UnknownPermaflow.Address UnknownFeature.LeaveOut UnknownModule.ModuleIdentity CurriculumUnavailable EndedTurnRetentionRefused EffortModelMismatch.Model UndeclaredModelRange.ConfigureModel ]
+  ConfigureRefusal.[ ContextWarningConfigurationRefused.ContextWarningConfigurationRefusal HandoverConfigurationRefused.HandoverConfigurationRefusal StoreRefused DuplicateEntry CodexModelsOverlap TopicRefused.Topic MinutesRefused.MinutesRefusal CountersRefused.CountersRefusal RequestIdDrawsRefused AnnouncementTriesRefused UnknownPermaflow.Address UnknownFeature.LeaveOut UnknownModule.ModuleIdentity CurriculumUnavailable EndedTurnRetentionRefused EffortModelMismatch.Model UndeclaredModelRange.ConfigureModel CodexToolPolicy.CodexToolPolicyRefusal ]
   ResetRejection.[ AdapterUnavailable ProtocolRefused ]
   FlowRegistrationRejection.[ StoreRefused UnknownOrUnclaimedIdentity ConflictingBinding ]
   ProcessId.Integer

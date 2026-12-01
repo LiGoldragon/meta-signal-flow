@@ -597,6 +597,41 @@ pub enum ConfigurationChange {
     Amend(Amend_Data),
     SuccessorRecoveryText(SuccessorRecoveryText),
     EndedTurnRetention(TurnRetentionBound),
+    CodexToolPolicy(CodexToolPolicySetting),
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub struct ConnectorId(pub String);
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub struct PluginId(pub String);
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub enum CodexToolPolicy {
+    NoGrant,
+    Connector(ConnectorId),
+    Plugin(PluginId),
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub struct CodexToolPolicySetting {
+    pub address: flow_ethos::Address,
+    pub codex_tool_policy: CodexToolPolicy,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub enum CodexToolPolicyRefusal {
+    NotCodex(flow_ethos::Address),
+    InvalidConnector(ConnectorId),
+    PluginIsolationUnavailable(PluginId),
+    NativeThreadActive(flow_ethos::Address),
+    GrantMustBeRevoked(flow_ethos::Address),
+    RequiresRunningNexus,
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -788,6 +823,7 @@ pub enum ConfigureRefusal {
     EndedTurnRetentionRefused,
     EffortModelMismatch(flow_ethos::Model),
     UndeclaredModelRange(ConfigureModel),
+    CodexToolPolicy(CodexToolPolicyRefusal),
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -1563,6 +1599,7 @@ pub enum Input {
     ReleasePermaflow(flow_ethos::Address),
     AbandonQueueDelivery(AbandonQueueDelivery_Data),
     ReleaseParkedLaunches(ParkedLaunchRelease),
+    InspectCodexToolPolicy(flow_ethos::Address),
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -1734,6 +1771,7 @@ pub enum Output {
     PermaflowReleased(flow_ethos::Address),
     QueueDeliveryAbandoned(QueueDeliveryAbandoned_Data),
     ParkedLaunchesReleased(ParkedLaunchRelease),
+    CodexToolPolicyInspected(CodexToolPolicySetting),
     ConfigureRefused(ConfigureRefusal),
     ResetRejected(ResetRejection),
     FlowRegistrationRejected(FlowRegistrationRejection),
@@ -1881,6 +1919,10 @@ pub trait Answering {
         &self,
         parked_launch_release: &ParkedLaunchRelease,
     ) -> std::result::Result<ParkedLaunchRelease, Output>;
+    fn inspect_codex_tool_policy(
+        &self,
+        address: &flow_ethos::Address,
+    ) -> std::result::Result<CodexToolPolicySetting, Output>;
 }
 #[rustfmt::skip]
 pub trait Answerable {
@@ -2037,6 +2079,11 @@ impl Answerable for Input {
                 nexus
                     .release_parked_launches(carried)
                     .map_or_else(|refusal| refusal, Output::ParkedLaunchesReleased)
+            }
+            Input::InspectCodexToolPolicy(carried) => {
+                nexus
+                    .inspect_codex_tool_policy(carried)
+                    .map_or_else(|refusal| refusal, Output::CodexToolPolicyInspected)
             }
         }
     }

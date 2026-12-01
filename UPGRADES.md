@@ -1,5 +1,19 @@
 # Upgrades
 
+## 0.110.0 — typed Codex connector policy
+
+`Configure.CodexToolPolicy` sets the policy for a single permaflow and
+`InspectCodexToolPolicy` reads it. NoGrant is explicit; a positive request
+names exactly one connector or plugin. An unsupported isolated plugin or a
+policy change on a native thread that can still receive is refused with a
+typed reason. Neither the existing permaflow declaration record nor the
+ordinary Flow Signal changes.
+
+The privileged schema has a new digest. Upgrade the Flow daemon and
+flow-meta client together; a stale meta peer receives ContractMismatch,
+not a partially decoded configuration request.
+
+
 ## 0.108.0: declare a Herdr configuration root
 
 - Append required `HerdrConfigRoot` after `HerdrSessionName` in
