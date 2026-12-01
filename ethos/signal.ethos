@@ -446,7 +446,8 @@ Signal
   PermaflowReleased.Address
   QueueDeliveryAbandoned.{ Address AbandonmentRecord }
   ParkedLaunchesReleased.ParkedLaunchRelease
-  CodexToolPolicyInspected.CodexToolPolicySetting
+  CodexToolPolicyInspected.CodexToolPolicySetting ; the desired policy, not a native receipt
+  CodexToolPolicyPending.CodexToolPolicySetting   ; a desired edit, not an effective native change
   ConfigureRefused.ConfigureRefusal
   ResetRejected.ResetRejection
   FlowRegistrationRejected.FlowRegistrationRejection
@@ -666,6 +667,7 @@ Signal
                            InvalidConnector.ConnectorId
                            PluginIsolationUnavailable.PluginId
                            NativeThreadActive.Address
+                           NativeThreadUnverified.Address
                            GrantMustBeRevoked.Address
                            RequiresRunningNexus ]
   ; One declaration taken away, by its key.

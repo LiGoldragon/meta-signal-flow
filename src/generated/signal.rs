@@ -630,6 +630,7 @@ pub enum CodexToolPolicyRefusal {
     InvalidConnector(ConnectorId),
     PluginIsolationUnavailable(PluginId),
     NativeThreadActive(flow_ethos::Address),
+    NativeThreadUnverified(flow_ethos::Address),
     GrantMustBeRevoked(flow_ethos::Address),
     RequiresRunningNexus,
 }
@@ -1772,6 +1773,7 @@ pub enum Output {
     QueueDeliveryAbandoned(QueueDeliveryAbandoned_Data),
     ParkedLaunchesReleased(ParkedLaunchRelease),
     CodexToolPolicyInspected(CodexToolPolicySetting),
+    CodexToolPolicyPending(CodexToolPolicySetting),
     ConfigureRefused(ConfigureRefusal),
     ResetRejected(ResetRejection),
     FlowRegistrationRejected(FlowRegistrationRejection),

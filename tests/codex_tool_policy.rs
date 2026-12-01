@@ -30,6 +30,8 @@ fn codex_tool_policy_datoms_and_archives() {
     }
     for output in [
         "CodexToolPolicyInspected.{ { Mind core Sol } NoGrant }",
+        "CodexToolPolicyPending.{ { Mind core Sol } NoGrant }",
+        "ConfigureRefused.CodexToolPolicy.NativeThreadUnverified.{ Mind core Sol }",
         "ConfigureRefused.CodexToolPolicy.PluginIsolationUnavailable.gmail@market",
         "ConfigureRefused.CodexToolPolicy.NativeThreadActive.{ Mind core Sol }",
     ] {
