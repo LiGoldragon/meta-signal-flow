@@ -1,5 +1,13 @@
 # Upgrades
 
+## 0.108.0: declare a Herdr configuration root
+
+- Append required `HerdrConfigRoot` after `HerdrSessionName` in
+  `Configure.Nexus` and its configurations on readback. This names an
+  absolute Herdr configuration root, not the Herdr API socket.
+- Use the matched meta client and Nexus together. The ordinary Signal is
+  unchanged; the new meta contract has its own digest.
+
 ## 0.107.0: typed ExtraHigh effort
 
 - Append `ExtraHigh` to the meta effort choices, for model defaults and

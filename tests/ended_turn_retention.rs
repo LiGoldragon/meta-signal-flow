@@ -30,8 +30,8 @@ fn retention_is_one_configuration_value_on_the_binary_wire() {
 }
 
 #[test]
-fn retention_is_preserved_in_the_extra_high_meta_release() {
-    assert_eq!(meta_signal_flow::WIRE_VERSION, "0.107.0");
+fn retention_is_preserved_in_the_herdr_config_root_meta_release() {
+    assert_eq!(meta_signal_flow::WIRE_VERSION, "0.108.0");
 }
 
 #[cfg(feature = "datom")]
@@ -87,7 +87,7 @@ mod textual {
 
     #[test]
     fn snapshot_carries_retention_before_model_efforts() {
-        let nexus = "{ /home/li/primary { /bin/stable /tmp/stable /tmp/stable.sock [ stable-model ] } { /bin/next /tmp/next /tmp/next.sock [ next-model ] } [] [] None None /tmp/curriculum.sock 60 None main }";
+        let nexus = "{ /home/li/primary { /bin/stable /tmp/stable /tmp/stable.sock [ stable-model ] } { /bin/next /tmp/next /tmp/next.sock [ next-model ] } [] [] None None /tmp/curriculum.sock 60 None main /srv/herdr-config }";
         let preceding = format!(
             "{nexus} [] [] Unconfigured Unconfigured Unconfigured 60000 [] [] [] None 30 None [] {{ 1 1 1 }} 32 3 Unconfigured [] [] guidance"
         );

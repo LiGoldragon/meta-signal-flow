@@ -542,7 +542,9 @@ Signal
   PresentationPrompt.String
   ; A Nexus that does not own a Message Nexus executable carries None.
   ; HerdrSessionName is the one Herdr session every launch opens its pane in.
-  ConfigureNexus.{ SourceRoot CodexEndpoint CodexEndpoint HarnessProfiles MetaAspects Option<MessageNexusPath> Option<MessageNexusBinary> CurriculumNexusPath Lease Option<PresentationPrompt> HerdrSessionName }
+  ; HerdrConfigRoot is the absolute configuration root of that Herdr session.
+  HerdrConfigRoot.String
+  ConfigureNexus.{ SourceRoot CodexEndpoint CodexEndpoint HarnessProfiles MetaAspects Option<MessageNexusPath> Option<MessageNexusBinary> CurriculumNexusPath Lease Option<PresentationPrompt> HerdrSessionName HerdrConfigRoot }
   CodexAppServerBinary.String
   McpSendServerBinary.String
   ConfigureSendServer.{ CodexAppServerBinary McpSendServerBinary }
