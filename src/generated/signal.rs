@@ -1526,6 +1526,14 @@ pub struct AbandonQueueDelivery_Data {
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub struct ForceAssign_Data {
+    pub address: flow_ethos::Address,
+    pub seat_pane: signal_flow::SeatPane,
+    pub native_session_id: signal_flow::NativeSessionId,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
 pub enum Input {
     Configuration,
     InspectModelEffort(flow_ethos::Model),
@@ -1563,6 +1571,7 @@ pub enum Input {
     ReleasePermaflow(flow_ethos::Address),
     AbandonQueueDelivery(AbandonQueueDelivery_Data),
     ReleaseParkedLaunches(ParkedLaunchRelease),
+    ForceAssign(ForceAssign_Data),
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -1625,6 +1634,22 @@ pub struct StateSet_Data {
 pub struct QueueDeliveryAbandoned_Data {
     pub address: flow_ethos::Address,
     pub abandonment_record: AbandonmentRecord,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub struct Displaced(pub std::option::Option<signal_flow::FlowId>);
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub struct Vacated(pub std::vec::Vec<flow_ethos::Address>);
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub struct ForceAssigned_Data {
+    pub flow_id: signal_flow::FlowId,
+    pub displaced: Displaced,
+    pub vacated: Vacated,
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -1697,6 +1722,15 @@ pub struct ParkedLaunchReleaseRejected_Data {
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub enum ForceAssignRejected_Data {
+    UnknownAddress,
+    PaneAbsent,
+    HerdrUnavailable,
+    ModelUnconfigured,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
 pub enum Output {
     Configuration(ConfigurationSnapshot),
     ModelEffortInspected(ModelEffortRange),
@@ -1734,6 +1768,7 @@ pub enum Output {
     PermaflowReleased(flow_ethos::Address),
     QueueDeliveryAbandoned(QueueDeliveryAbandoned_Data),
     ParkedLaunchesReleased(ParkedLaunchRelease),
+    ForceAssigned(ForceAssigned_Data),
     ConfigureRefused(ConfigureRefusal),
     ResetRejected(ResetRejection),
     FlowRegistrationRejected(FlowRegistrationRejection),
@@ -1756,6 +1791,7 @@ pub enum Output {
     RestartQueued(signal_flow::FlowId),
     AbandonQueueDeliveryRejected(AbandonQueueDeliveryRejected_Data),
     ParkedLaunchReleaseRejected(ParkedLaunchReleaseRejected_Data),
+    ForceAssignRejected(ForceAssignRejected_Data),
 }
 #[rustfmt::skip]
 #[allow(clippy::result_large_err, clippy::ptr_arg, clippy::borrowed_box)]
@@ -1881,6 +1917,10 @@ pub trait Answering {
         &self,
         parked_launch_release: &ParkedLaunchRelease,
     ) -> std::result::Result<ParkedLaunchRelease, Output>;
+    fn force_assign(
+        &self,
+        force_assign: &ForceAssign_Data,
+    ) -> std::result::Result<ForceAssigned_Data, Output>;
 }
 #[rustfmt::skip]
 pub trait Answerable {
@@ -2037,6 +2077,11 @@ impl Answerable for Input {
                 nexus
                     .release_parked_launches(carried)
                     .map_or_else(|refusal| refusal, Output::ParkedLaunchesReleased)
+            }
+            Input::ForceAssign(carried) => {
+                nexus
+                    .force_assign(carried)
+                    .map_or_else(|refusal| refusal, Output::ForceAssigned)
             }
         }
     }
