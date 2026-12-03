@@ -409,7 +409,9 @@ Signal
   ReleasePermaflow.Address
   AbandonQueueDelivery.{ QueueAttemptId QueueResolutionReason }
   ReleaseParkedLaunches.ParkedLaunchRelease
-  ForceAssign.{ Address SeatPane NativeSessionId } ]
+  ForceAssign.{ Address SeatPane NativeSessionId }
+  ConfigureSocketLink.SocketLinkChange
+  SocketLinkConfiguration ]
 [ Configuration.ConfigurationSnapshot
   ModelEffortInspected.ModelEffortRange
   Configured.ConfigurationChange                ; the change given, echoed whole
@@ -447,6 +449,8 @@ Signal
   QueueDeliveryAbandoned.{ Address AbandonmentRecord }
   ParkedLaunchesReleased.ParkedLaunchRelease
   ForceAssigned.{ FlowId Displaced.Option<FlowId> Vacated.Vector<Address> }
+  SocketLinkConfigured.SocketLinkChange
+  SocketLinkConfiguration.SocketLinkSettings
   ConfigureRefused.ConfigureRefusal
   ResetRejected.ResetRejection
   FlowRegistrationRejected.FlowRegistrationRejection
@@ -477,8 +481,14 @@ Signal
   RestartQueued.FlowId
   AbandonQueueDeliveryRejected.[ UnknownAttempt AlreadyFinished EmptyReason ]
   ParkedLaunchReleaseRejected.{ Address Vector<LaunchRequestId> }
-  ForceAssignRejected.[ UnknownAddress PaneAbsent HerdrUnavailable ModelUnconfigured ] ]
-[ State.[ Acting Resting Crystallizing Asleep Down ]  ; a flow's state, as the override panel sets it
+  ForceAssignRejected.[ UnknownAddress PaneAbsent HerdrUnavailable ModelUnconfigured ]
+  SocketLinkRefused.[ NotAbsolute.Path MissingDirectory StoreRefused.StoreFailure ] ]
+[ SocketLinkDirectory.String
+  OrdinaryMcpExecutable.String
+  SocketLinkChange.[ Directory.Option<SocketLinkDirectory>
+                     OrdinaryMcp.Option<OrdinaryMcpExecutable> ]
+  SocketLinkSettings.{ Option<SocketLinkDirectory> Option<OrdinaryMcpExecutable> }
+  State.[ Acting Resting Crystallizing Asleep Down ]  ; a flow's state, as the override panel sets it
   ; ReleasePermaflow refuses while launches are parked, returning their IDs.
   ; To release, name the complete current cohort (unique IDs), and choose
   ; the same disposition for all. A mismatch refuses without mutation.

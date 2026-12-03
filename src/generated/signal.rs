@@ -5,6 +5,28 @@
     clippy::type_complexity
 )]
 #[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub struct SocketLinkDirectory(pub String);
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub struct OrdinaryMcpExecutable(pub String);
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub enum SocketLinkChange {
+    Directory(std::option::Option<SocketLinkDirectory>),
+    OrdinaryMcp(std::option::Option<OrdinaryMcpExecutable>),
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub struct SocketLinkSettings {
+    pub socket_link_directory_option: std::option::Option<SocketLinkDirectory>,
+    pub ordinary_mcp_executable_option: std::option::Option<OrdinaryMcpExecutable>,
+}
+#[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
 pub enum State {
@@ -1572,6 +1594,8 @@ pub enum Input {
     AbandonQueueDelivery(AbandonQueueDelivery_Data),
     ReleaseParkedLaunches(ParkedLaunchRelease),
     ForceAssign(ForceAssign_Data),
+    ConfigureSocketLink(SocketLinkChange),
+    SocketLinkConfiguration,
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -1731,6 +1755,14 @@ pub enum ForceAssignRejected_Data {
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub enum SocketLinkRefused_Data {
+    NotAbsolute(Path),
+    MissingDirectory,
+    StoreRefused(StoreFailure),
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
 pub enum Output {
     Configuration(ConfigurationSnapshot),
     ModelEffortInspected(ModelEffortRange),
@@ -1769,6 +1801,8 @@ pub enum Output {
     QueueDeliveryAbandoned(QueueDeliveryAbandoned_Data),
     ParkedLaunchesReleased(ParkedLaunchRelease),
     ForceAssigned(ForceAssigned_Data),
+    SocketLinkConfigured(SocketLinkChange),
+    SocketLinkConfiguration(SocketLinkSettings),
     ConfigureRefused(ConfigureRefusal),
     ResetRejected(ResetRejection),
     FlowRegistrationRejected(FlowRegistrationRejection),
@@ -1792,6 +1826,7 @@ pub enum Output {
     AbandonQueueDeliveryRejected(AbandonQueueDeliveryRejected_Data),
     ParkedLaunchReleaseRejected(ParkedLaunchReleaseRejected_Data),
     ForceAssignRejected(ForceAssignRejected_Data),
+    SocketLinkRefused(SocketLinkRefused_Data),
 }
 #[rustfmt::skip]
 #[allow(clippy::result_large_err, clippy::ptr_arg, clippy::borrowed_box)]
@@ -1921,6 +1956,13 @@ pub trait Answering {
         &self,
         force_assign: &ForceAssign_Data,
     ) -> std::result::Result<ForceAssigned_Data, Output>;
+    fn configure_socket_link(
+        &self,
+        socket_link_change: &SocketLinkChange,
+    ) -> std::result::Result<SocketLinkChange, Output>;
+    fn socket_link_configuration(
+        &self,
+    ) -> std::result::Result<SocketLinkSettings, Output>;
 }
 #[rustfmt::skip]
 pub trait Answerable {
@@ -2082,6 +2124,16 @@ impl Answerable for Input {
                 nexus
                     .force_assign(carried)
                     .map_or_else(|refusal| refusal, Output::ForceAssigned)
+            }
+            Input::ConfigureSocketLink(carried) => {
+                nexus
+                    .configure_socket_link(carried)
+                    .map_or_else(|refusal| refusal, Output::SocketLinkConfigured)
+            }
+            Input::SocketLinkConfiguration => {
+                nexus
+                    .socket_link_configuration()
+                    .map_or_else(|refusal| refusal, Output::SocketLinkConfiguration)
             }
         }
     }

@@ -1,3 +1,10 @@
+## 0.111.0 — SocketLink launch settings
+
+`ConfigureSocketLink` sets one optional absolute path: the shared link
+directory or the ordinary MCP executable. `SocketLinkConfiguration` reads
+back both. This changes the meta greeting; use matched callers. The existing
+`Configure` and `Configuration` payloads are unchanged.
+
 # Upgrades
 
 ## 0.108.0: declare a Herdr configuration root
