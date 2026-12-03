@@ -7,6 +7,10 @@
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub struct Session(pub String);
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
 pub struct SocketLinkDirectory(pub String);
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -1556,6 +1560,13 @@ pub struct ForceAssign_Data {
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub struct Register_Data {
+    pub address: flow_ethos::Address,
+    pub session: Session,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
 pub enum Input {
     Configuration,
     InspectModelEffort(flow_ethos::Model),
@@ -1596,6 +1607,7 @@ pub enum Input {
     ForceAssign(ForceAssign_Data),
     ConfigureSocketLink(SocketLinkChange),
     SocketLinkConfiguration,
+    Register(Register_Data),
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -1803,6 +1815,7 @@ pub enum Output {
     ForceAssigned(ForceAssigned_Data),
     SocketLinkConfigured(SocketLinkChange),
     SocketLinkConfiguration(SocketLinkSettings),
+    Registered(signal_flow::FlowId),
     ConfigureRefused(ConfigureRefusal),
     ResetRejected(ResetRejection),
     FlowRegistrationRejected(FlowRegistrationRejection),
@@ -1963,6 +1976,10 @@ pub trait Answering {
     fn socket_link_configuration(
         &self,
     ) -> std::result::Result<SocketLinkSettings, Output>;
+    fn register(
+        &self,
+        register: &Register_Data,
+    ) -> std::result::Result<signal_flow::FlowId, Output>;
 }
 #[rustfmt::skip]
 pub trait Answerable {
@@ -2134,6 +2151,11 @@ impl Answerable for Input {
                 nexus
                     .socket_link_configuration()
                     .map_or_else(|refusal| refusal, Output::SocketLinkConfiguration)
+            }
+            Input::Register(carried) => {
+                nexus
+                    .register(carried)
+                    .map_or_else(|refusal| refusal, Output::Registered)
             }
         }
     }

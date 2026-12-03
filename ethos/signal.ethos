@@ -411,7 +411,8 @@ Signal
   ReleaseParkedLaunches.ParkedLaunchRelease
   ForceAssign.{ Address SeatPane NativeSessionId }
   ConfigureSocketLink.SocketLinkChange
-  SocketLinkConfiguration ]
+  SocketLinkConfiguration
+  Register.{ Address Session } ]
 [ Configuration.ConfigurationSnapshot
   ModelEffortInspected.ModelEffortRange
   Configured.ConfigurationChange                ; the change given, echoed whole
@@ -451,6 +452,7 @@ Signal
   ForceAssigned.{ FlowId Displaced.Option<FlowId> Vacated.Vector<Address> }
   SocketLinkConfigured.SocketLinkChange
   SocketLinkConfiguration.SocketLinkSettings
+  Registered.FlowId
   ConfigureRefused.ConfigureRefusal
   ResetRejected.ResetRejection
   FlowRegistrationRejected.FlowRegistrationRejection
@@ -483,7 +485,8 @@ Signal
   ParkedLaunchReleaseRejected.{ Address Vector<LaunchRequestId> }
   ForceAssignRejected.[ UnknownAddress PaneAbsent HerdrUnavailable ModelUnconfigured ]
   SocketLinkRefused.[ NotAbsolute.Path MissingDirectory StoreRefused.StoreFailure ] ]
-[ SocketLinkDirectory.String
+[ Session.String
+  SocketLinkDirectory.String
   OrdinaryMcpExecutable.String
   SocketLinkChange.[ Directory.Option<SocketLinkDirectory>
                      OrdinaryMcp.Option<OrdinaryMcpExecutable> ]
