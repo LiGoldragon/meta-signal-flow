@@ -2,9 +2,7 @@
 //! where its flow lives, and takes one queued request out of its queue. The
 //! expected texts are written out here, not computed through the codec.
 
-use flow_ethos::{
-    Address, Aspect, Lock, LogicalDeliveryId, Model, Pid, Started, State, Topic, Until,
-};
+use flow_ethos::{Address, Aspect, DeliveryId, Lock, Model, Pid, Started, State, Topic, Until};
 use meta_signal_flow::{
     Attempt, Attempts, Binding, Input, Inspected_Data, OldSeat, Output, PermaflowHold, Rebind_Data,
     RebindRejected_Data, Rebinding, RestartFailure, RestartPhase, RestartRecord, VisibleAttempt,
@@ -139,7 +137,7 @@ fn queries() -> Vec<Input> {
         }),
         Input::Withdraw(Withdraw_Data {
             address: address(),
-            logical_delivery_id: LogicalDeliveryId("logical-7".to_string()),
+            delivery_id: DeliveryId(7),
         }),
     ]
 }
@@ -300,7 +298,7 @@ mod datom {
             "Inspect.{ Mind flow Sol }",
             "Rebind.{ { Mind flow Sol } Pane.w7B }",
             "Rebind.{ { Mind flow Sol } Flow.f1c841 }",
-            "Withdraw.{ { Mind flow Sol } logical-7 }",
+            "Withdraw.{ { Mind flow Sol } 7 }",
         ];
         for (query, text) in queries().into_iter().zip(texts) {
             assert_eq!(query.datomize(vec![]).protosize().compact(), text);

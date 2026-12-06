@@ -25,7 +25,7 @@
 ; Unconfirmed. Which flow an Address receives as is read from the record
 ; its launch writes at confirmation, never from a reap or a handover still
 ; pending, and Command refuses the same two. TypeMessage is idempotent on its
-; DeliveryId: a repeat answers the stored Delivery and types nothing. A
+; TypingIdempotencyKey: a repeat answers the stored Delivery and types nothing. A
 ; delivery a crash left under the lease settles Uncertain and is never
 ; retried.
 ;
@@ -353,7 +353,7 @@
 ; read; FlowUnknown, Flow holds no row for the flow; FlowTaken, the flow is
 ; already another metaflow's current flow, the Address of that metaflow.
 
-; Withdraw takes one queued request, by its LogicalDeliveryId, out of its
+; Withdraw takes one queued request, by its DeliveryId, out of its
 ; metaflow's queue, and closes any attempt outstanding for it: one handed
 ; to a seat that may have reached it stays recorded as it stands and is
 ; never handed over again, one whose receipt is recorded settles as
@@ -370,7 +370,7 @@
 
 Signal
 [ signal_flow:[ FlowNode FlowId Aspect ModelName HarnessKind NativeSessionId TranscriptPath NativePrompt BackgroundWork HerdrRoute HerdrPaneBinding HerdrSessionName HerdrAgentName HerdrWorkspaceId HerdrPaneId HerdrTerminalId CallerIdentity CallerResolutionRejection FlowKind ToolSet ModuleIdentity SystemModules PromptModules LeaveOut LeaveOuts Process Refusal SendAcceptance NativeReceipt SentBy Request SendReceipt SendFailure LaunchAttempt LaunchRequestId MinutesRefusal VisibleNativeInput Reading VisibleSender VisibleRequest DeliverySnapshot VisibleRefusal VisibleSendAcceptance VisibleSendReceipt VisibleSendFailure RestartRefusal ReapPending HandoverPending RefreshRejection SeatPane ]
-  flow_ethos:[ Context Verbatim NativeInput QueueEntry OrdinarySocketPath MetaSocketPath SourceRoot ClientPath Home ControlSocketPath CodexEndpoint KeyName CommandSigil InterruptKeys SubmitKeys HarnessProfile HarnessProfiles MetaAspects MessageNexusPath MessageNexusBinary Lease Subaspect Topic Model Address LogicalDeliveryId RequestId Metaflow MetaflowState.State Lock Minutes Role VariantName Target CodexServer FacultyId Faculty CodexToolGroupName CodexToolGroup ] ]
+  flow_ethos:[ Context Verbatim NativeInput QueueEntry OrdinarySocketPath MetaSocketPath SourceRoot ClientPath Home ControlSocketPath CodexEndpoint KeyName CommandSigil InterruptKeys SubmitKeys HarnessProfile HarnessProfiles MetaAspects MessageNexusPath MessageNexusBinary Lease Subaspect Topic Model Address DeliveryId RequestId Metaflow MetaflowState.State Lock Minutes Role VariantName Target CodexServer FacultyId Faculty CodexToolGroupName CodexToolGroup ] ]
 [ Configuration
   InspectModelEffort.Model                    ; the native model and effort range of one Model
   Configure.ConfigurationChange
@@ -393,7 +393,7 @@ Signal
   Rebind.{ Address
            Rebinding.[ Pane.HerdrPaneId         ; the current flow now lives in this pane
                        Flow.FlowId ] }          ; the metaflow's current flow is now this flow
-  Withdraw.{ Address LogicalDeliveryId }        ; one queued delivery leaves the queue
+  Withdraw.{ Address DeliveryId }        ; one queued delivery leaves the queue
   ObserveConfiguration                          ; the configuration, then each change
   Remove.Removal                                ; one declaration leaves its family
   SetState.{ FlowId State }                     ; the override panel: the owner's hand on the Nexus
@@ -433,7 +433,7 @@ Signal
   Debugged.DebugSnapshot
   QueueDeliveryResolved.{ Address VisibleQueueDeliveryResolution }
   Inspected.{ VisibleMetaflow Binding Vector<Lock> Vector<VisibleAttempt> Option<RestartRecord> PermaflowHold }
-  DeliveryDebugged.{ DeliverySnapshot Receipt.Option<NativeReceipt> ReadBy.Option<LogicalDeliveryId> }
+  DeliveryDebugged.{ DeliverySnapshot Receipt.Option<NativeReceipt> ReadBy.Option<DeliveryId> }
   Rebound.Address
   Withdrawn
   Unconfigured                                  ; ObserveConfiguration's; its frames are Configuration
@@ -747,7 +747,7 @@ Signal
                  Failed.RestartFailure
                  Interrupted.Option<HerdrPaneBinding> ]
   RestartRecord.{ FlowId NativeSessionId Address OldSeat RestartPhase Attempts.Integer }
-  DeliveryId.String
+  TypingIdempotencyKey.String
   CommandLine.String
   ByteOffset.Integer
   ; A Waking is what one hand-over types: every queued input under its
@@ -759,10 +759,10 @@ Signal
   Message.[ HardAbrupt.Letter
             MiddleAbrupt.Letter
             Soft.Letter ]
-  DeliveryRequest.{ DeliveryId FlowId Message }
+  DeliveryRequest.{ TypingIdempotencyKey FlowId Message }
   InterruptWitness.[ NotRequested Observed Unobserved ]
   DeliveryGrade.[ Transported Presented Uncertain ]
-  Delivery.{ DeliveryId FlowId InterruptWitness DeliveryGrade }
+  Delivery.{ TypingIdempotencyKey FlowId InterruptWitness DeliveryGrade }
   BodyRefusal.[ EmptyBody
                 HarnessCommand.CommandLine
                 ControlCharacter.ByteOffset ]
@@ -817,7 +817,7 @@ Signal
   RequestDigest.String
   QueueEvidence.[ Logical.QueueEntry Legacy.{ SentBy Request } ]
   PriorSendOutcome.[ Queued Delivered ]
-  OrdinarySendOutcome.[ Accepted.SendAcceptance Refused.Refusal PriorAdmission.PriorSendOutcome Sent.SendReceipt Failed.SendFailure ]
+  OrdinarySendOutcome.[ Accepted.SendAcceptance Refused.Refusal PriorAdmission.PriorSendOutcome Sent.SendReceipt Failed.SendFailure Kept.RequestId ]
   ; A Send's outcome: its caller when read, its sender, its recipient when
   ; named, the digest of its request, and what it was answered.
   SendOutcomeRecord.{ SendOutcomeId Option<Process> SentBy Option<Address> RequestDigest OrdinarySendOutcome }
@@ -864,5 +864,5 @@ Signal
                                Failed.VisibleSendFailure ]
   VisibleSendOutcomeRecord.{ Option<Process> SentBy Option<Address> RequestDigest VisibleOrdinarySendOutcome }
   VisibleLegacyArchiveEntry.{ Address VisibleQueueEvidence }
-  DebugSnapshot.{ Address Vector<FlowId> Vector<LogicalDeliveryId> }
+  DebugSnapshot.{ Address Vector<FlowId> Vector<DeliveryId> }
   ]
