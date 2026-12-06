@@ -84,9 +84,9 @@ dependencies = [
 ]
 
 [[package]]
-name = "flow-ethos"
+name = "flow-ethos-before-integer-delivery-ids"
 version = "0.54.3"
-source = "git+https://github.com/LiGoldragon/flow?rev=062ef9e1#062ef9e14abbf6552b257e9ce7e1c22f5bc00c27"
+source = "git+https://github.com/LiGoldragon/flow?rev=91431e60e017f39554211f69fc8871a304043f8f#91431e60e017f39554211f69fc8871a304043f8f"
 dependencies = [
  "datom-codec",
  "ethos-zero",
@@ -147,11 +147,11 @@ dependencies = [
 
 [[package]]
 name = "meta-signal-flow"
-version = "77.0.0"
+version = "77.0.1"
 dependencies = [
  "datom-codec",
  "ethos-zero",
- "flow-ethos",
+ "flow-ethos-before-integer-delivery-ids",
  "protos",
  "rkyv",
  "signal",
@@ -314,12 +314,12 @@ dependencies = [
 
 [[package]]
 name = "signal-flow"
-version = "61.0.0"
-source = "git+https://github.com/LiGoldragon/signal-flow?rev=4871bb8#4871bb81c1119fe72dc76168a97e1e576411b831"
+version = "61.0.1"
+source = "git+https://github.com/LiGoldragon/signal-flow?rev=ea06788b01ac2c28f19848d9bb4a1995e43f1d8d#ea06788b01ac2c28f19848d9bb4a1995e43f1d8d"
 dependencies = [
  "datom-codec",
  "ethos-zero",
- "flow-ethos",
+ "flow-ethos-before-integer-delivery-ids",
  "protos",
  "rkyv",
  "signal",
