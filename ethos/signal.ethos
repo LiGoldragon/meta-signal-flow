@@ -8,10 +8,10 @@
 ; TypeMessage carries a typed Message addressed by FlowId; Flow renders it
 ; and types it into the flow's pane, answered MessageTyped.
 ; A Letter whose Content is a Waking is typed as that Waking alone: one
-; top-level vector of its inputs, oldest first, each naming its logical
-; id, its sender and its own priority, so the recipient can tell each
-; message and who sent it. Any other Letter is typed with its Priority
-; head first (HardAbrupt., MiddleAbrupt. or Soft.). A Letter names its
+; top-level vector of its Readings, oldest first, each its kind first, then
+; its sender and its id, so the recipient can tell each message and who
+; sent it. Any other Letter is typed as itself. No priority is shown: the
+; Message's head decides only how hard it arrives. A Letter names its
 ; MessageId first: the id the
 ; sender's Message Nexus minted, carried through untouched so the
 ; recipient reading the pane can Acknowledge it. Flow never interprets it. The Content may hold no control character but
@@ -369,7 +369,7 @@
 ; of its own.
 
 Signal
-[ signal_flow:[ FlowNode FlowId Aspect ModelName HarnessKind NativeSessionId TranscriptPath NativePrompt BackgroundWork HerdrRoute HerdrPaneBinding HerdrSessionName HerdrAgentName HerdrWorkspaceId HerdrPaneId HerdrTerminalId CallerIdentity CallerResolutionRejection FlowKind ToolSet ModuleIdentity SystemModules PromptModules LeaveOut LeaveOuts Process Refusal SendAcceptance NativeReceipt SentBy Request SendReceipt SendFailure LaunchAttempt LaunchRequestId MinutesRefusal VisibleNativeInput VisibleSender VisibleRequest DeliverySnapshot VisibleRefusal VisibleSendAcceptance VisibleSendReceipt VisibleSendFailure RestartRefusal ReapPending HandoverPending RefreshRejection SeatPane ]
+[ signal_flow:[ FlowNode FlowId Aspect ModelName HarnessKind NativeSessionId TranscriptPath NativePrompt BackgroundWork HerdrRoute HerdrPaneBinding HerdrSessionName HerdrAgentName HerdrWorkspaceId HerdrPaneId HerdrTerminalId CallerIdentity CallerResolutionRejection FlowKind ToolSet ModuleIdentity SystemModules PromptModules LeaveOut LeaveOuts Process Refusal SendAcceptance NativeReceipt SentBy Request SendReceipt SendFailure LaunchAttempt LaunchRequestId MinutesRefusal VisibleNativeInput Reading VisibleSender VisibleRequest DeliverySnapshot VisibleRefusal VisibleSendAcceptance VisibleSendReceipt VisibleSendFailure RestartRefusal ReapPending HandoverPending RefreshRejection SeatPane ]
   flow_ethos:[ Context Verbatim NativeInput QueueEntry OrdinarySocketPath MetaSocketPath SourceRoot ClientPath Home ControlSocketPath CodexEndpoint KeyName CommandSigil InterruptKeys SubmitKeys HarnessProfile HarnessProfiles MetaAspects MessageNexusPath MessageNexusBinary Lease Subaspect Topic Model Address LogicalDeliveryId RequestId Metaflow MetaflowState.State Lock Minutes Role VariantName Target CodexServer FacultyId Faculty CodexToolGroupName CodexToolGroup ] ]
 [ Configuration
   InspectModelEffort.Model                    ; the native model and effort range of one Model
@@ -752,7 +752,7 @@ Signal
   ByteOffset.Integer
   ; A Waking is what one hand-over types: every queued input under its
   ; sender, recipient and priority, one top-level vector, oldest first.
-  Content.[ Waking.Vector<VisibleNativeInput>
+  Content.[ Waking.Vector<Reading>
             Text.String
             Living.{ Context Verbatim } ]
   Letter.{ VisibleSender Content }

@@ -1120,7 +1120,7 @@ pub struct Living_Data {
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
 pub enum Content {
-    Waking(std::vec::Vec<signal_flow::VisibleNativeInput>),
+    Waking(std::vec::Vec<signal_flow::Reading>),
     Text(String),
     Living(Living_Data),
 }
