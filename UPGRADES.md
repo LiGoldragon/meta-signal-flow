@@ -1,3 +1,12 @@
+## 0.119.0: the greeting fingerprints the nested ordinary source
+
+- The meta Ethos text is unchanged, but the send acceptance a send outcome
+  nests (signal-flow 0.82.0) carries its delivery id and no cursor, so
+  `SendOutcomesRead` has a new layout. The greeting is now the digest of this
+  Ethos source and signal-flow's together, so a 0.118 peer greets with
+  another digest and is never read as this one. Flow 0.79 keeps a retained
+  0.118 entrance that answers it in its own layout.
+
 ## 0.111.0 — SocketLink launch settings
 
 `ConfigureSocketLink` sets one optional absolute path: the shared link

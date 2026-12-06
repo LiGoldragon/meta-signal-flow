@@ -5,9 +5,13 @@ use meta_signal_flow::{
 #[test]
 fn a_peer_built_from_this_source_is_greeted() {
     let digest = Input::contract_digest();
-    assert_eq!(digest, Handshake::of_source(CONTRACT).contract_digest);
     assert_eq!(
-        Input::receipt(&Handshake::of_source(CONTRACT)),
+        digest,
+        Handshake::of_source(&format!("{CONTRACT}\n{}", signal_flow::ETHOS))
+            .contract_digest
+    );
+    assert_eq!(
+        Input::receipt(&Input::greeting()),
         HandshakeReceipt::Greeted(digest)
     );
 }
@@ -113,6 +117,23 @@ fn the_peer_whose_release_could_start_parked_launches_is_refused_before_dispatch
     assert_ne!(previous, Input::greeting());
     assert_eq!(
         Input::receipt(&previous),
+        HandshakeReceipt::GreetingRefused(HandshakeRejection::ContractMismatch(
+            Input::contract_digest()
+        ))
+    );
+}
+
+/// A peer built on meta-signal-flow 0.118.0 greets with the digest of its
+/// own Ethos text alone. That text is this contract's, word for word, but the
+/// send acceptance it nests lost its cursor in signal-flow 0.82.0, so the
+/// layouts differ and the 0.118 peer is refused with 0.119's digest.
+#[test]
+fn a_meta_0_118_peer_is_refused_with_this_digest() {
+    let older = include_str!("fixtures/meta-signal-flow-0.118.ethos");
+    assert_eq!(older, CONTRACT);
+    assert_ne!(Handshake::of_source(older), Input::greeting());
+    assert_eq!(
+        Input::receipt(&Handshake::of_source(older)),
         HandshakeReceipt::GreetingRefused(HandshakeRejection::ContractMismatch(
             Input::contract_digest()
         ))
