@@ -616,7 +616,8 @@ Signal
   RefreshMode.[ Automatic Manual ]
   ; A permaflow's declaration names its faculty: the Role it is seeded
   ; with when first declared. Rename alone changes it after, and writes the
-  ; new name here too, so a declaration read back is the one to replay.
+  ; new name here too, so a declaration read back is the one to replay; a
+  ; declaration giving a declared faculty another name is refused NameDiffers.
   ConfigureMetaflow.{ Address Role Option<Root> LeaveOuts SystemModules PromptModules FlowKind ToolSet Continuity RefreshMode Purpose Records Effort }
   ; One value of one permaflow, changed alone by Configure.Amend. Workspace,
   ; Purpose, Kind, Continuity, Effort and RefreshMode replace that value.
@@ -709,6 +710,10 @@ Signal
   CodexToolGroupConfiguration.{ Groups.Vector<CodexToolGroup>
                                 LeftOut.Vector<CodexToolGroupsLeftOut> }
   CodexToolGroupsLeftOut.{ Address Vector<CodexToolGroupName> }
+  ; A declaration that gives a declared faculty a name other than the one
+  ; it holds: the Address, the name declared and the name held. Only Rename
+  ; changes a faculty's name.
+  DeclaredNameDiffers.{ Address DeclaredName.Role HeldName.Role }
   ; A plain Send is never an Escape: only an Interrupt is HardAbrupt.
   PlainPriority.[ MiddleAbrupt Soft ]
   ConfigurationSnapshot.{ ConfiguredNexus.ConfigureNexus ConfiguredModels.Vector<ConfigureModel> ConfiguredThresholds.Vector<ConfigureThreshold> ConfiguredHandoverPolicies.HandoverPoliciesConfiguration ConfiguredHandoverArchive.HandoverArchiveConfiguration ConfiguredHandoverCount.HandoverCountConfiguration ConfiguredPublicationDeadline.Duration ConfiguredSendServers.Vector<ConfigureSendServer> ConfiguredMetaflows.Vector<ConfigureMetaflow> ConfiguredHarnessFlags.Vector<ConfigureHarnessFlags> ConfiguredInvestigation.Option<Address> ConfiguredDefaultMinutes.Minutes ConfiguredHeartbeat.Option<HeartbeatConfig> ConfiguredProtectedAddresses.Vector<Address> ConfiguredCounters.ConfigureCounters ConfiguredRequestIdDraws.DrawBound ConfiguredAnnouncementTries.TryBound ConfiguredHarnessHook.HarnessHookConfiguration ConfiguredContextWarningPolicies.Vector<ContextWarningPolicy> ConfiguredHarnessHookEvents.Vector<HarnessHookEvent> SuccessorRecoveryText ConfiguredEndedTurnRetention.TurnRetentionBound ConfiguredModelEfforts.Vector<ModelEffort> }
@@ -719,7 +724,7 @@ Signal
   ResetRequest.{ IdempotencyKey CreditSelection }
   ResetOutcome.[ Reset NothingToReset NoCredit AlreadyRedeemed ]
   HandoverConfigurationRefusal.[ InvalidWarningShareLeft InvalidEveryMinutes InvalidHandoverCount NegativeHandoverCount InvalidPublicationDeadline DuplicatePolicy DuplicateArchive StoreRefused ]
-  ConfigureRefusal.[ ContextWarningConfigurationRefused.ContextWarningConfigurationRefusal HandoverConfigurationRefused.HandoverConfigurationRefusal StoreRefused DuplicateEntry CodexModelsOverlap TopicRefused.Topic MinutesRefused.MinutesRefusal CountersRefused.CountersRefusal RequestIdDrawsRefused AnnouncementTriesRefused UnknownPermaflow.Address UnknownFeature.LeaveOut UnknownModule.ModuleIdentity CurriculumUnavailable EndedTurnRetentionRefused EffortModelMismatch.Model UndeclaredModelRange.ConfigureModel UnknownFaculty.Target NameTaken.Role NameUnregistered.VariantName VariantFixed.VariantName UnknownCodexToolGroup.CodexToolGroupName CodexToolGroupNamed.CodexToolGroupName CodexToolGroupNotForHarness.CodexToolGroupName ]
+  ConfigureRefusal.[ ContextWarningConfigurationRefused.ContextWarningConfigurationRefusal HandoverConfigurationRefused.HandoverConfigurationRefusal StoreRefused DuplicateEntry CodexModelsOverlap TopicRefused.Topic MinutesRefused.MinutesRefusal CountersRefused.CountersRefusal RequestIdDrawsRefused AnnouncementTriesRefused UnknownPermaflow.Address UnknownFeature.LeaveOut UnknownModule.ModuleIdentity CurriculumUnavailable EndedTurnRetentionRefused EffortModelMismatch.Model UndeclaredModelRange.ConfigureModel UnknownFaculty.Target NameTaken.Role NameUnregistered.VariantName NameDiffers.DeclaredNameDiffers VariantFixed.VariantName UnknownCodexToolGroup.CodexToolGroupName CodexToolGroupNamed.CodexToolGroupName CodexToolGroupNotForHarness.CodexToolGroupName ]
   ResetRejection.[ AdapterUnavailable ProtocolRefused ]
   FlowRegistrationRejection.[ StoreRefused UnknownOrUnclaimedIdentity ConflictingBinding ]
   ProcessId.Integer
