@@ -108,10 +108,16 @@ fn configure_ack_echoes_its_change_and_configuration_read_carries_the_snapshot()
             )),
         ),
         (
-            "Removed.Harness.Codex",
-            Output::Removed(meta_signal_flow::Removal::Harness(
+            "Removed.HarnessProfile.Codex",
+            Output::Removed(meta_signal_flow::Removal::HarnessProfile(
                 meta_signal_flow::HarnessKind::Codex,
             )),
+        ),
+        (
+            "Removed.Harness.Claude",
+            Output::Removed(meta_signal_flow::Removal::Harness(flow_ethos::HarnessName(
+                "Claude".to_string(),
+            ))),
         ),
     ] {
         let configured = Potential::<Output>::from(text)
@@ -126,7 +132,7 @@ fn configure_ack_echoes_its_change_and_configuration_read_carries_the_snapshot()
         );
     }
 
-    let text = "Configuration.{ { /srv/source { codex-stable-flow-client /home/someone/.codex /home/someone/.codex/app-server-control/app-server-control.sock [ gpt-5.6-terra ] } { codex-next-flow-client /home/someone/.codex-next /home/someone/.codex-next/app-server-control/app-server-control.sock [ gpt-6.1 ] } [ { Claude [ / ! # ] [ esc esc ] [ enter ] } ] [ Psyche Mind ] Some./srv/message-nexus.sock Some./usr/bin/message-nexus /srv/curriculum/curriculum.sock 60 None main /srv/herdr-config } [ { Opus claude-opus } { Sol gpt-6.1 } ] [ { claude-opus-5-5 200000 } ] Unconfigured Unconfigured Unconfigured 60000 [ { /nix/store/codex/bin/codex /nix/store/send/bin/flow-send-mcp } ] [ { { Mind core Sol } Code.System Some./srv/core [ CodexAgentsMd CodexSkillListing ] [ spirit:core ] [ vision:flow ] Regular Default Maintained Automatic «Keeps Flow running.» [ flows/a68420/vision/flow.md ] Default } ] [ { { Mind core Sol } «--disallowedTools 'Artifact*'» } ] Some.{ Psyche compaction Sonnet } 30 None [] { 1 3 1 } 64 3 Configured./home/someone/.local/bin/flow-hook [] [] recovery-guidance 64 [] }";
+    let text = "Configuration.{ { /srv/source { codex-stable-flow-client /home/someone/.codex /home/someone/.codex/app-server-control/app-server-control.sock [ gpt-5.6-terra ] } { codex-next-flow-client /home/someone/.codex-next /home/someone/.codex-next/app-server-control/app-server-control.sock [ gpt-6.1 ] } [ { Claude [ / ! # ] [ esc esc ] [ enter ] } ] [ Psyche Mind ] Some./srv/message-nexus.sock Some./usr/bin/message-nexus /srv/curriculum/curriculum.sock 60 None main /srv/herdr-config } [ { Opus claude-opus } { Sol gpt-6.1 } ] [ { claude-opus-5-5 200000 } ] Unconfigured Unconfigured Unconfigured 60000 [ { /nix/store/codex/bin/codex /nix/store/send/bin/flow-send-mcp } ] [ { { Mind core Sol } Code.System Some./srv/core [ AgentsMd SkillListing ] [ spirit:core ] [ vision:flow ] Regular Default Maintained Automatic «Keeps Flow running.» [ flows/a68420/vision/flow.md ] Default } ] [ { { Mind core Sol } «--disallowedTools 'Artifact*'» } ] Some.{ Psyche compaction Sonnet } 30 None [] { 1 3 1 } 64 3 Configured./home/someone/.local/bin/flow-hook [] [] recovery-guidance 64 [] }";
 
     let response = Potential::<Output>::from(text)
         .actualize(&mut budget())
@@ -284,8 +290,8 @@ fn configure_ack_echoes_its_change_and_configuration_read_carries_the_snapshot()
             // A permaflow carries its own leave-outs, of the harness its
             // Model runs on.
             leave_outs: signal_flow::LeaveOuts(vec![
-                signal_flow::LeaveOut::CodexAgentsMd,
-                signal_flow::LeaveOut::CodexSkillListing,
+                signal_flow::LeaveOut(flow_ethos::FeatureName("AgentsMd".to_string())),
+                signal_flow::LeaveOut(flow_ethos::FeatureName("SkillListing".to_string())),
             ]),
             system_modules: signal_flow::SystemModules(vec![signal_flow::ModuleIdentity(
                 "spirit:core".to_string()
@@ -838,10 +844,12 @@ fn configure_metaflows_has_a_concrete_datom() {
 fn one_declaration_is_configured_and_removed_alone() {
     for text in [
         "Configure.Permaflow.{ { Psyche book Haiku } Design.System Some./home/li/book [ ClaudeMd ] [ spirit:core:0 ] [] Regular Default OneShot Manual «» [] Default }",
-        "Configure.Harness.{ Claude [ / ] [ Escape Escape ] [ Enter ] }",
+        "Configure.HarnessProfile.{ Claude [ / ] [ Escape Escape ] [ Enter ] }",
+        r#"Configure.Harness.{ Claude [ { SkillTool [ Flag.--disable-slash-commands Flag.«--disallowedTools Skill» ] } { WorkflowTool [ Environment.{ CLAUDE_CODE_DISABLE_WORKFLOWS 1 } Flag.«--disallowedTools Workflow» ] } { AttributionReminder [ Setting.{ attribution «{"commit":"","pr":""}» } ] } ] }"#,
         "Configure.Refresh.{ claude-fable-5-2 280000 }",
         "Remove.Permaflow.{ Psyche book Haiku }",
-        "Remove.Harness.Codex",
+        "Remove.HarnessProfile.Codex",
+        "Remove.Harness.Claude",
         "Remove.Refresh.claude-fable-5-2",
     ] {
         let query = Potential::<meta_signal_flow::Input>::from(text)
@@ -891,14 +899,14 @@ fn leave_outs_are_the_permaflow_s_and_a_foreign_one_is_an_unknown_feature() {
         .actualize(&mut budget())
         .is_err()
     );
-    let text = "ConfigureRefused.UnknownFeature.CodexAgentsMd";
+    let text = "ConfigureRefused.UnknownFeature.AgentsMd";
     let response = Potential::<Output>::from(text)
         .actualize(&mut budget())
         .unwrap();
     assert_eq!(
         response,
         Output::ConfigureRefused(meta_signal_flow::ConfigureRefusal::UnknownFeature(
-            signal_flow::LeaveOut::CodexAgentsMd
+            flow_ethos::FeatureName("AgentsMd".to_string())
         ))
     );
     assert_eq!(response.datomize(vec![]).protosize().compact(), text);
@@ -1041,7 +1049,7 @@ fn configure_declares_the_default_minutes_and_the_snapshot_carries_it() {
 /// keys never enter the prompt.
 #[test]
 fn a_letter_carries_a_waking_of_native_inputs_each_naming_its_sender() {
-    let text = "TypeMessage.{ attempt-7 7d41e0 MiddleAbrupt.{ Notification Waking.[ { Sender.{ Psyche flow Fable } MiddleAbrupt.Task.{ t001 30 «Draft the proposal.» } } { Notification Soft.Notice.{ n001 «Reminder 1 of 4: task has no Done.» } } { Sender.{ Mind flow Sol } Soft.Done.{ t001 «Proposal drafted.» } } ] } }";
+    let text = "TypeMessage.{ attempt-7 7d41e0 MiddleAbrupt.{ Notification Waking.[ Task.{ { Psyche flow Fable } t001 30 «Draft the proposal.» } Notice.{ Flow n001 «Reminder 1 of 4: task has no Done.» } Done.{ { Mind flow Sol } t001 «Proposal drafted.» } ] } }";
     let query = Potential::<Input>::from(text)
         .actualize(&mut budget())
         .unwrap_or_else(|error| panic!("{text}: {error:?}"));
@@ -1184,4 +1192,33 @@ fn handover_configuration_round_trips_zero_count_policy_and_archive_path() {
             );
         }
     }
+}
+
+/// A harness's feature declaration is read whole: the Harnesses query
+/// answers every declaration, each harness's features with their effects.
+#[test]
+fn the_harness_declarations_are_read_whole() {
+    let query = Potential::<Input>::from("Harnesses")
+        .actualize(&mut budget())
+        .unwrap();
+    assert_eq!(query, Input::Harnesses);
+    assert_eq!(query.datomize(vec![]).protosize().compact(), "Harnesses");
+    let text = "HarnessDeclarations.[ { Codex [ { AgentsMd [ Setting.{ project_doc_max_bytes 0 } ] } ] } ]";
+    let response = Potential::<Output>::from(text)
+        .actualize(&mut budget())
+        .unwrap();
+    assert_eq!(
+        response,
+        Output::HarnessDeclarations(meta_signal_flow::HarnessDeclarations(vec![flow_ethos::HarnessFeatures {
+            harness_name: flow_ethos::HarnessName("Codex".to_string()),
+            feature_vector: vec![flow_ethos::Feature {
+                feature_name: flow_ethos::FeatureName("AgentsMd".to_string()),
+                effect_vector: vec![flow_ethos::Effect::Setting(flow_ethos::Setting_Data {
+                    setting_name: flow_ethos::SettingName("project_doc_max_bytes".to_string()),
+                    setting_value: flow_ethos::SettingValue("0".to_string()),
+                })],
+            }],
+        }]))
+    );
+    assert_eq!(response.datomize(vec![]).protosize().compact(), text);
 }

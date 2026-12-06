@@ -57,7 +57,7 @@ fn visible_entry() -> VisibleNativeInput {
     VisibleNativeInput {
         visible_sender: VisibleSender::Sender(sender()),
         delivered_message: DeliveredMessage::Soft(DeliveredRequest::Order(
-            signal_flow::Order_Data {
+            signal_flow::DeliveredRequest_Order_Data {
                 request_id: RequestId("req1".to_string()),
                 string: "go".into(),
             },

@@ -519,7 +519,6 @@ pub enum Element {
     SystemModule(signal_flow::ModuleIdentity),
     PromptModule(signal_flow::ModuleIdentity),
     LeaveOut(signal_flow::LeaveOut),
-    CodexToolGroup(flow_ethos::CodexToolGroupName),
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -641,7 +640,7 @@ pub enum ConfigurationChange {
     ContextWarningPolicy(ContextWarningPolicy),
     HarnessHookEvents(std::vec::Vec<HarnessHookEvent>),
     Permaflow(ConfigureMetaflow),
-    Harness(flow_ethos::HarnessProfile),
+    HarnessProfile(flow_ethos::HarnessProfile),
     Refresh(ConfigureThreshold),
     Amend(Amend_Data),
     SuccessorRecoveryText(SuccessorRecoveryText),
@@ -652,7 +651,7 @@ pub enum ConfigurationChange {
     DefaultCodexServer(std::option::Option<flow_ethos::CodexServer>),
     Roles(std::vec::Vec<flow_ethos::VariantName>),
     Domains(std::vec::Vec<flow_ethos::VariantName>),
-    CodexToolGroup(flow_ethos::CodexToolGroup),
+    Harness(flow_ethos::HarnessFeatures),
     PlainSendPriority(PlainPriority),
 }
 #[rustfmt::skip]
@@ -660,10 +659,10 @@ pub enum ConfigurationChange {
 #[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
 pub enum Removal {
     Permaflow(flow_ethos::Address),
-    Harness(signal_flow::HarnessKind),
+    HarnessProfile(signal_flow::HarnessKind),
     Refresh(signal_flow::ModelName),
     ContextWarning(signal_flow::ModelName),
-    CodexToolGroup(flow_ethos::CodexToolGroupName),
+    Harness(flow_ethos::HarnessName),
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -693,25 +692,7 @@ pub struct FacultyDirectory {
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
-pub struct Groups(pub std::vec::Vec<flow_ethos::CodexToolGroup>);
-#[rustfmt::skip]
-#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
-pub struct LeftOut(pub std::vec::Vec<CodexToolGroupsLeftOut>);
-#[rustfmt::skip]
-#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
-pub struct CodexToolGroupConfiguration {
-    pub groups: Groups,
-    pub left_out: LeftOut,
-}
-#[rustfmt::skip]
-#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
-pub struct CodexToolGroupsLeftOut {
-    pub address: flow_ethos::Address,
-    pub codex_tool_group_name_vector: std::vec::Vec<flow_ethos::CodexToolGroupName>,
-}
+pub struct HarnessDeclarations(pub std::vec::Vec<flow_ethos::HarnessFeatures>);
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
@@ -910,7 +891,7 @@ pub enum ConfigureRefusal {
     RequestIdDrawsRefused,
     AnnouncementTriesRefused,
     UnknownPermaflow(flow_ethos::Address),
-    UnknownFeature(signal_flow::LeaveOut),
+    UnknownFeature(flow_ethos::FeatureName),
     UnknownModule(signal_flow::ModuleIdentity),
     CurriculumUnavailable,
     EndedTurnRetentionRefused,
@@ -921,9 +902,6 @@ pub enum ConfigureRefusal {
     NameUnregistered(flow_ethos::VariantName),
     NameDiffers(DeclaredNameDiffers),
     VariantFixed(flow_ethos::VariantName),
-    UnknownCodexToolGroup(flow_ethos::CodexToolGroupName),
-    CodexToolGroupNamed(flow_ethos::CodexToolGroupName),
-    CodexToolGroupNotForHarness(flow_ethos::CodexToolGroupName),
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -1720,7 +1698,7 @@ pub enum Input {
     SocketLinkConfiguration,
     Register(Register_Data),
     Faculties,
-    CodexToolGroups,
+    Harnesses,
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -1954,7 +1932,7 @@ pub enum Output {
     ForceAssignRejected(ForceAssignRejected_Data),
     SocketLinkRefused(SocketLinkRefused_Data),
     FacultyDirectory(FacultyDirectory),
-    CodexToolGroupConfiguration(CodexToolGroupConfiguration),
+    HarnessDeclarations(HarnessDeclarations),
 }
 #[rustfmt::skip]
 #[allow(clippy::result_large_err, clippy::ptr_arg, clippy::borrowed_box)]
@@ -2096,7 +2074,7 @@ pub trait Answering {
         register: &Register_Data,
     ) -> std::result::Result<signal_flow::FlowId, Output>;
     fn faculties(&self) -> std::result::Result<ConfigureRefusal, Output>;
-    fn codex_tool_groups(&self) -> std::result::Result<ResetRejection, Output>;
+    fn harnesses(&self) -> std::result::Result<ResetRejection, Output>;
 }
 #[rustfmt::skip]
 pub trait Answerable {
@@ -2279,10 +2257,8 @@ impl Answerable for Input {
                     .faculties()
                     .map_or_else(|refusal| refusal, Output::ConfigureRefused)
             }
-            Input::CodexToolGroups => {
-                nexus
-                    .codex_tool_groups()
-                    .map_or_else(|refusal| refusal, Output::ResetRejected)
+            Input::Harnesses => {
+                nexus.harnesses().map_or_else(|refusal| refusal, Output::ResetRejected)
             }
         }
     }

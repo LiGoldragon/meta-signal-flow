@@ -31,7 +31,7 @@ fn retention_is_one_configuration_value_on_the_binary_wire() {
 
 #[test]
 fn socket_link_settings_use_the_numbered_meta_contract() {
-    assert_eq!(meta_signal_flow::WIRE_VERSION, "0.111.0");
+    assert_eq!(meta_signal_flow::WIRE_VERSION, "0.118.1");
 }
 
 #[cfg(feature = "datom")]

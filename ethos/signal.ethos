@@ -58,13 +58,14 @@
 ; The answer is EventsRead, or
 ; ReadEventsRejected.UnknownFlow for a FlowId Flow does not hold.
 ;
-; Configure.Permaflow, Configure.Harness and Configure.Refresh change one
-; declaration alone, keyed by its name: one permaflow by its Address, one
-; HarnessProfile by its HarnessKind, one model's refresh threshold by its
-; ModelName. It is added or replaced in one atomic commit, the rest of its
+; Configure.Permaflow, Configure.HarnessProfile, Configure.Harness and
+; Configure.Refresh change one declaration alone, keyed by its name: one
+; permaflow by its Address, one HarnessProfile (a harness's terminal
+; profile) by its HarnessKind, one harness's feature declaration by its
+; HarnessName, one model's refresh threshold by its ModelName. It is added or replaced in one atomic commit, the rest of its
 ; family kept. Each answers Configured with the change it was given,
 ; echoed whole, also when the committed value already is the declaration
-; and nothing is written; a Harness while no Nexus is declared answers
+; and nothing is written; a HarnessProfile while no Nexus is declared answers
 ; Unconfigured. Remove takes one away by the same key and answers Removed
 ; with the Removal it was given, echoed whole, also when no entry of that
 ; key is held and nothing is written. The names are tentative.
@@ -101,16 +102,16 @@
 ; a wake, a restart and a successor read the declaration as it stands
 ; then, and a running flow keeps what it was launched with.
 ;
-; A permaflow's leave-outs are the parts of its harness's start its flows
-; go without, unless a Start names its own, which replace them. Each
-; leave-out belongs to one harness, and a permaflow's belong to the harness
-; its Address's Model runs on: the native model the Models family names for
-; that Model runs on Codex when one of the Nexus's Codex endpoints lists it,
-; and on Claude otherwise. A leave-out of another harness, in a Permaflow,
-; in a Metaflows entry or added by an Amend, is refused UnknownFeature,
-; naming it. While the Model has no native model configured, or no Nexus is
-; declared, the harness is not yet known, and the launch checks the
-; leave-outs against the harness it starts on.
+; A permaflow's leave-outs are the features of its harness's start its flows
+; go without, unless a Start names its own, which replace them. Each names a
+; feature of the harness declaration (Configure.Harness) of the harness its
+; Address's Model runs on: the native model the Models family names for that
+; Model runs on Codex when one of the Nexus's Codex endpoints lists it, and
+; on Claude otherwise. A leave-out the declaration of that harness holds no
+; feature for, in a Permaflow, in a Metaflows entry or added by an Amend, is
+; refused UnknownFeature, naming it. While the Model has no native model
+; configured, or no Nexus is declared, the harness is not yet known, and the
+; launch checks the leave-outs against the harness it starts on.
 ;
 ; Configure declares one configuration family whole: Models, Thresholds,
 ; Nexus, SendServers, Metaflows, Investigation, DefaultMinutes,
@@ -370,7 +371,7 @@
 
 Signal
 [ signal_flow:[ FlowNode FlowId Aspect ModelName HarnessKind NativeSessionId TranscriptPath NativePrompt BackgroundWork HerdrRoute HerdrPaneBinding HerdrSessionName HerdrAgentName HerdrWorkspaceId HerdrPaneId HerdrTerminalId CallerIdentity CallerResolutionRejection FlowKind ToolSet ModuleIdentity SystemModules PromptModules LeaveOut LeaveOuts Process Refusal SendAcceptance NativeReceipt SentBy Request SendReceipt SendFailure LaunchAttempt LaunchRequestId MinutesRefusal VisibleNativeInput Reading VisibleSender VisibleRequest DeliverySnapshot VisibleRefusal VisibleSendAcceptance VisibleSendReceipt VisibleSendFailure RestartRefusal ReapPending HandoverPending RefreshRejection SeatPane ]
-  flow_ethos:[ Context Verbatim NativeInput QueueEntry OrdinarySocketPath MetaSocketPath SourceRoot ClientPath Home ControlSocketPath CodexEndpoint KeyName CommandSigil InterruptKeys SubmitKeys HarnessProfile HarnessProfiles MetaAspects MessageNexusPath MessageNexusBinary Lease Subaspect Topic Model Address DeliveryId RequestId Metaflow MetaflowState.State Lock Minutes Role VariantName Target CodexServer FacultyId FacultyDirectoryEntry CodexToolGroupName CodexToolGroup ] ]
+  flow_ethos:[ Context Verbatim NativeInput QueueEntry OrdinarySocketPath MetaSocketPath SourceRoot ClientPath Home ControlSocketPath CodexEndpoint KeyName CommandSigil InterruptKeys SubmitKeys HarnessProfile HarnessProfiles MetaAspects MessageNexusPath MessageNexusBinary Lease Subaspect Topic Model Address DeliveryId RequestId Metaflow MetaflowState.State Lock Minutes Role VariantName Target CodexServer FacultyId FacultyDirectoryEntry FeatureName HarnessName HarnessFeatures ] ]
 [ Configuration
   InspectModelEffort.Model                    ; the native model and effort range of one Model
   Configure.ConfigurationChange
@@ -414,7 +415,7 @@ Signal
   SocketLinkConfiguration
   Register.{ Address Session }
   Faculties                          ; the faculty directory, whole
-  CodexToolGroups ]                  ; every Codex tool group, and the groups each permaflow leaves out
+  Harnesses ]                        ; every harness's feature declaration
 [ Configuration.ConfigurationSnapshot
   ModelEffortInspected.ModelEffortRange
   Configured.ConfigurationChange                ; the change given, echoed whole
@@ -490,7 +491,7 @@ Signal
   ; Appended without moving any wire ordinal: Faculties answers it
   ; explicitly, not by ordinal pairing.
   FacultyDirectory
-  CodexToolGroupConfiguration ]
+  HarnessDeclarations ]
 [ Session.String
   SocketLinkDirectory.String
   OrdinaryMcpExecutable.String
@@ -635,8 +636,7 @@ Signal
   ; module of its first prompt (its PromptModules), or a leave-out.
   Element.[ SystemModule.ModuleIdentity
             PromptModule.ModuleIdentity
-            LeaveOut
-            CodexToolGroup.CodexToolGroupName ]   ; a Codex tool group the permaflow leaves out
+            LeaveOut ]
   ; Extra native harness arguments for one metaflow. The empty string is no
   ; arguments. Flow parses this shell-word grammar before any launch effect.
   HarnessFlagText.String
@@ -675,7 +675,7 @@ Signal
                          ContextWarningPolicy
                          HarnessHookEvents.Vector<HarnessHookEvent>
                          Permaflow.ConfigureMetaflow
-                         Harness.HarnessProfile
+                         HarnessProfile.HarnessProfile
                          Refresh.ConfigureThreshold
                          Amend.{ Address Change }          ; one value of one permaflow
                          SuccessorRecoveryText              ; emergency successor guidance, one value
@@ -690,26 +690,25 @@ Signal
                          DefaultCodexServer.Option<CodexServer>      ; for every faculty that names none
                          Roles.Vector<VariantName>                   ; roles added while the Nexus runs
                          Domains.Vector<VariantName>                 ; domains added while the Nexus runs
-                         ; One Codex tool group, whole, added or replaced; Remove takes one away.
-                         CodexToolGroup
+                         ; One harness's feature declaration, whole, added or replaced;
+                         ; Remove takes one away. Its HarnessName keys it.
+                         Harness.HarnessFeatures
                          ; The priority a plain Send is admitted at; an Interrupt is always HardAbrupt.
                          PlainSendPriority.PlainPriority ]
   ; One declaration taken away, by its key.
   Removal.[ Permaflow.Address
-            Harness.HarnessKind
+            HarnessProfile.HarnessKind
             Refresh.ModelName
             ContextWarning.ModelName
-            CodexToolGroup.CodexToolGroupName ]   ; refused while a permaflow names it
+            Harness.HarnessName ]
   ; Every faculty, the roles and domains added while the Nexus runs, and
   ; the Codex server of a faculty that names none.
   FacultyDirectory.{ Directory.Vector<FacultyDirectoryEntry>
                      AddedRoles.Vector<VariantName>
                      AddedDomains.Vector<VariantName>
                      DefaultServer.Option<CodexServer> }
-  ; Every Codex tool group, and the groups each permaflow names to leave out.
-  CodexToolGroupConfiguration.{ Groups.Vector<CodexToolGroup>
-                                LeftOut.Vector<CodexToolGroupsLeftOut> }
-  CodexToolGroupsLeftOut.{ Address Vector<CodexToolGroupName> }
+  ; Every harness's feature declaration, in the order of its name.
+  HarnessDeclarations.Vector<HarnessFeatures>
   ; A declaration that gives a declared faculty a name other than the one
   ; it holds: the Address, the name declared and the name held. Only Rename
   ; changes a faculty's name.
@@ -724,7 +723,7 @@ Signal
   ResetRequest.{ IdempotencyKey CreditSelection }
   ResetOutcome.[ Reset NothingToReset NoCredit AlreadyRedeemed ]
   HandoverConfigurationRefusal.[ InvalidWarningShareLeft InvalidEveryMinutes InvalidHandoverCount NegativeHandoverCount InvalidPublicationDeadline DuplicatePolicy DuplicateArchive StoreRefused ]
-  ConfigureRefusal.[ ContextWarningConfigurationRefused.ContextWarningConfigurationRefusal HandoverConfigurationRefused.HandoverConfigurationRefusal StoreRefused DuplicateEntry CodexModelsOverlap TopicRefused.Topic MinutesRefused.MinutesRefusal CountersRefused.CountersRefusal RequestIdDrawsRefused AnnouncementTriesRefused UnknownPermaflow.Address UnknownFeature.LeaveOut UnknownModule.ModuleIdentity CurriculumUnavailable EndedTurnRetentionRefused EffortModelMismatch.Model UndeclaredModelRange.ConfigureModel UnknownFaculty.Target NameTaken.Role NameUnregistered.VariantName NameDiffers.DeclaredNameDiffers VariantFixed.VariantName UnknownCodexToolGroup.CodexToolGroupName CodexToolGroupNamed.CodexToolGroupName CodexToolGroupNotForHarness.CodexToolGroupName ]
+  ConfigureRefusal.[ ContextWarningConfigurationRefused.ContextWarningConfigurationRefusal HandoverConfigurationRefused.HandoverConfigurationRefusal StoreRefused DuplicateEntry CodexModelsOverlap TopicRefused.Topic MinutesRefused.MinutesRefusal CountersRefused.CountersRefusal RequestIdDrawsRefused AnnouncementTriesRefused UnknownPermaflow.Address UnknownFeature.FeatureName UnknownModule.ModuleIdentity CurriculumUnavailable EndedTurnRetentionRefused EffortModelMismatch.Model UndeclaredModelRange.ConfigureModel UnknownFaculty.Target NameTaken.Role NameUnregistered.VariantName NameDiffers.DeclaredNameDiffers VariantFixed.VariantName ]
   ResetRejection.[ AdapterUnavailable ProtocolRefused ]
   FlowRegistrationRejection.[ StoreRefused UnknownOrUnclaimedIdentity ConflictingBinding ]
   ProcessId.Integer
