@@ -124,13 +124,14 @@ fn the_peer_whose_release_could_start_parked_launches_is_refused_before_dispatch
 }
 
 /// A peer built on meta-signal-flow 0.118.0 greets with the digest of its
-/// own Ethos text alone. That text is this contract's, word for word, but the
-/// send acceptance it nests lost its cursor in signal-flow 0.82.0, so the
-/// layouts differ and the 0.118 peer is refused with 0.119's digest.
+/// own Ethos text alone. That text is not this contract's: it names a closed
+/// leave-out, the Codex tool groups and the Harness of 0.118, and the
+/// signal-flow it nests names the cursor of a send's admission, so the layouts
+/// differ and the 0.118 peer is refused with 0.119's digest.
 #[test]
 fn a_meta_0_118_peer_is_refused_with_this_digest() {
     let older = include_str!("fixtures/meta-signal-flow-0.118.ethos");
-    assert_eq!(older, CONTRACT);
+    assert_ne!(older, CONTRACT);
     assert_ne!(Handshake::of_source(older), Input::greeting());
     assert_eq!(
         Input::receipt(&Handshake::of_source(older)),
