@@ -370,7 +370,7 @@
 
 Signal
 [ signal_flow:[ FlowNode FlowId Aspect ModelName HarnessKind NativeSessionId TranscriptPath NativePrompt BackgroundWork HerdrRoute HerdrPaneBinding HerdrSessionName HerdrAgentName HerdrWorkspaceId HerdrPaneId HerdrTerminalId CallerIdentity CallerResolutionRejection FlowKind ToolSet ModuleIdentity SystemModules PromptModules LeaveOut LeaveOuts Process Refusal SendAcceptance NativeReceipt SentBy Request SendReceipt SendFailure LaunchAttempt LaunchRequestId MinutesRefusal VisibleNativeInput VisibleSender VisibleRequest DeliverySnapshot VisibleRefusal VisibleSendAcceptance VisibleSendReceipt VisibleSendFailure RestartRefusal ReapPending HandoverPending RefreshRejection SeatPane ]
-  flow_ethos:[ Context Verbatim NativeInput QueueEntry OrdinarySocketPath MetaSocketPath SourceRoot ClientPath Home ControlSocketPath CodexEndpoint KeyName CommandSigil InterruptKeys SubmitKeys HarnessProfile HarnessProfiles MetaAspects MessageNexusPath MessageNexusBinary Lease Subaspect Topic Model Address LogicalDeliveryId RequestId Metaflow MetaflowState.State Lock Minutes ] ]
+  flow_ethos:[ Context Verbatim NativeInput QueueEntry OrdinarySocketPath MetaSocketPath SourceRoot ClientPath Home ControlSocketPath CodexEndpoint KeyName CommandSigil InterruptKeys SubmitKeys HarnessProfile HarnessProfiles MetaAspects MessageNexusPath MessageNexusBinary Lease Subaspect Topic Model Address LogicalDeliveryId RequestId Metaflow MetaflowState.State Lock Minutes Role VariantName Target CodexServer FacultyId Faculty CodexToolGroupName CodexToolGroup ] ]
 [ Configuration
   InspectModelEffort.Model                    ; the native model and effort range of one Model
   Configure.ConfigurationChange
@@ -412,7 +412,9 @@ Signal
   ForceAssign.{ Address SeatPane NativeSessionId }
   ConfigureSocketLink.SocketLinkChange
   SocketLinkConfiguration
-  Register.{ Address Session } ]
+  Register.{ Address Session }
+  Faculties                          ; the faculty directory, whole
+  CodexToolGroups ]                  ; every Codex tool group, and the groups each permaflow leaves out
 [ Configuration.ConfigurationSnapshot
   ModelEffortInspected.ModelEffortRange
   Configured.ConfigurationChange                ; the change given, echoed whole
@@ -484,7 +486,11 @@ Signal
   AbandonQueueDeliveryRejected.[ UnknownAttempt AlreadyFinished EmptyReason ]
   ParkedLaunchReleaseRejected.{ Address Vector<LaunchRequestId> }
   ForceAssignRejected.[ UnknownAddress PaneAbsent HerdrUnavailable ModelUnconfigured ]
-  SocketLinkRefused.[ NotAbsolute.Path MissingDirectory StoreRefused.StoreFailure ] ]
+  SocketLinkRefused.[ NotAbsolute.Path MissingDirectory StoreRefused.StoreFailure ]
+  ; Appended without moving any wire ordinal: Faculties answers it
+  ; explicitly, not by ordinal pairing.
+  FacultyDirectory
+  CodexToolGroupConfiguration ]
 [ Session.String
   SocketLinkDirectory.String
   OrdinaryMcpExecutable.String
@@ -625,7 +631,8 @@ Signal
   ; module of its first prompt (its PromptModules), or a leave-out.
   Element.[ SystemModule.ModuleIdentity
             PromptModule.ModuleIdentity
-            LeaveOut ]
+            LeaveOut
+            CodexToolGroup.CodexToolGroupName ]   ; a Codex tool group the permaflow leaves out
   ; Extra native harness arguments for one metaflow. The empty string is no
   ; arguments. Flow parses this shell-word grammar before any launch effect.
   HarnessFlagText.String
@@ -668,12 +675,39 @@ Signal
                          Refresh.ConfigureThreshold
                          Amend.{ Address Change }          ; one value of one permaflow
                          SuccessorRecoveryText              ; emergency successor guidance, one value
-                         EndedTurnRetention.TurnRetentionBound ]   ; one value, replaces the committed one
+                         EndedTurnRetention.TurnRetentionBound    ; one value, replaces the committed one
+                         ; A faculty is reached by its present Address, its name or a name it
+                         ; has had. Rename gives it a new name, one atomic write; the name it
+                         ; leaves stays its own. NextModel and NextCodexServer take effect at
+                         ; its next fresh thread; the running thread keeps its own.
+                         Rename.{ Target Role }
+                         NextModel.{ Target Model }
+                         NextCodexServer.{ Target Option<CodexServer> }
+                         DefaultCodexServer.Option<CodexServer>      ; for every faculty that names none
+                         Roles.Vector<VariantName>                   ; roles added while the Nexus runs
+                         Domains.Vector<VariantName>                 ; domains added while the Nexus runs
+                         ; One Codex tool group, whole, added or replaced; Remove takes one away.
+                         CodexToolGroup
+                         ; The priority a plain Send is admitted at; an Interrupt is always HardAbrupt.
+                         PlainSendPriority.PlainPriority ]
   ; One declaration taken away, by its key.
   Removal.[ Permaflow.Address
             Harness.HarnessKind
             Refresh.ModelName
-            ContextWarning.ModelName ]
+            ContextWarning.ModelName
+            CodexToolGroup.CodexToolGroupName ]   ; refused while a permaflow names it
+  ; Every faculty, the roles and domains added while the Nexus runs, and
+  ; the Codex server of a faculty that names none.
+  FacultyDirectory.{ Directory.Vector<Faculty>
+                     AddedRoles.Vector<VariantName>
+                     AddedDomains.Vector<VariantName>
+                     DefaultServer.Option<CodexServer> }
+  ; Every Codex tool group, and the groups each permaflow names to leave out.
+  CodexToolGroupConfiguration.{ Groups.Vector<CodexToolGroup>
+                                LeftOut.Vector<CodexToolGroupsLeftOut> }
+  CodexToolGroupsLeftOut.{ Address Vector<CodexToolGroupName> }
+  ; A plain Send is never an Escape: only an Interrupt is HardAbrupt.
+  PlainPriority.[ MiddleAbrupt Soft ]
   ConfigurationSnapshot.{ ConfiguredNexus.ConfigureNexus ConfiguredModels.Vector<ConfigureModel> ConfiguredThresholds.Vector<ConfigureThreshold> ConfiguredHandoverPolicies.HandoverPoliciesConfiguration ConfiguredHandoverArchive.HandoverArchiveConfiguration ConfiguredHandoverCount.HandoverCountConfiguration ConfiguredPublicationDeadline.Duration ConfiguredSendServers.Vector<ConfigureSendServer> ConfiguredMetaflows.Vector<ConfigureMetaflow> ConfiguredHarnessFlags.Vector<ConfigureHarnessFlags> ConfiguredInvestigation.Option<Address> ConfiguredDefaultMinutes.Minutes ConfiguredHeartbeat.Option<HeartbeatConfig> ConfiguredProtectedAddresses.Vector<Address> ConfiguredCounters.ConfigureCounters ConfiguredRequestIdDraws.DrawBound ConfiguredAnnouncementTries.TryBound ConfiguredHarnessHook.HarnessHookConfiguration ConfiguredContextWarningPolicies.Vector<ContextWarningPolicy> ConfiguredHarnessHookEvents.Vector<HarnessHookEvent> SuccessorRecoveryText ConfiguredEndedTurnRetention.TurnRetentionBound ConfiguredModelEfforts.Vector<ModelEffort> }
   IdempotencyKey.String
   CreditId.String
@@ -682,7 +716,7 @@ Signal
   ResetRequest.{ IdempotencyKey CreditSelection }
   ResetOutcome.[ Reset NothingToReset NoCredit AlreadyRedeemed ]
   HandoverConfigurationRefusal.[ InvalidWarningShareLeft InvalidEveryMinutes InvalidHandoverCount NegativeHandoverCount InvalidPublicationDeadline DuplicatePolicy DuplicateArchive StoreRefused ]
-  ConfigureRefusal.[ ContextWarningConfigurationRefused.ContextWarningConfigurationRefusal HandoverConfigurationRefused.HandoverConfigurationRefusal StoreRefused DuplicateEntry CodexModelsOverlap TopicRefused.Topic MinutesRefused.MinutesRefusal CountersRefused.CountersRefusal RequestIdDrawsRefused AnnouncementTriesRefused UnknownPermaflow.Address UnknownFeature.LeaveOut UnknownModule.ModuleIdentity CurriculumUnavailable EndedTurnRetentionRefused EffortModelMismatch.Model UndeclaredModelRange.ConfigureModel ]
+  ConfigureRefusal.[ ContextWarningConfigurationRefused.ContextWarningConfigurationRefusal HandoverConfigurationRefused.HandoverConfigurationRefusal StoreRefused DuplicateEntry CodexModelsOverlap TopicRefused.Topic MinutesRefused.MinutesRefusal CountersRefused.CountersRefusal RequestIdDrawsRefused AnnouncementTriesRefused UnknownPermaflow.Address UnknownFeature.LeaveOut UnknownModule.ModuleIdentity CurriculumUnavailable EndedTurnRetentionRefused EffortModelMismatch.Model UndeclaredModelRange.ConfigureModel UnknownFaculty.Target NameTaken.Role NameUnregistered.VariantName VariantFixed.VariantName UnknownCodexToolGroup.CodexToolGroupName CodexToolGroupNamed.CodexToolGroupName CodexToolGroupNotForHarness.CodexToolGroupName ]
   ResetRejection.[ AdapterUnavailable ProtocolRefused ]
   FlowRegistrationRejection.[ StoreRefused UnknownOrUnclaimedIdentity ConflictingBinding ]
   ProcessId.Integer
